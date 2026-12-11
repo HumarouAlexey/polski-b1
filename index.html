@@ -70,7 +70,7 @@ main{max-width:900px;margin:0 auto;padding:24px max(4vw,16px) 80px}
 .task h3{font-size:20px;margin:0 0 6px;display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
 .task h3 small{font:600 15px "Source Sans 3",sans-serif;color:var(--mute);white-space:nowrap}
 .instr{color:var(--mute);margin:0 0 12px}
-.ex{font-size:15px;color:var(--mute);margin:-4px 0 12px}
+.exm{font-size:15px;color:var(--mute);margin:-4px 0 12px;padding:6px 10px;border-left:3px solid var(--line);background:var(--paper)}
 .text{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:0 0 14px;line-height:1.75}
 .text p{margin:0 0 .8em}
 .text p:last-child{margin:0}
@@ -289,7 +289,7 @@ function renderTask(t,p,ti,checked){
   const a=ansOf(p,ti);const its=itemsOf(t);
   const cls=(r)=>!checked?'':r==null?'':r>=1?' right':' wrong';
   let h=`<section class="task" id="t-${p}-${ti}"><h3><span>${esc(t.no)}.${t.title?' '+esc(t.title):''}</span><small>${checked?taskScore(t,p,ti)+' / ':''}${fmt(t.points)} pkt</small></h3><p class="instr">${esc(t.instr)}</p>`;
-  if(t.example)h+=`<p class="ex">Przykład: ${esc(t.example)}</p>`;
+  if(t.example)h+=`<p class="exm"><b>Przykład</b> — решённый образец из аркана, это не одно из заданий: ${esc(t.example)}</p>`;
   if(t.img)h+=`<figure class="pic"><img src="${esc(t.img)}" alt="Страница экзамена с иллюстрациями к заданию" loading="lazy"></figure>`;
   if(p==='listening'&&!checked&&caps.tts&&t.transcript)h+=`<p><button class="btn sm" data-say="${ti}">▶ Озвучить задание</button> <span class="note">если нет MP3</span></p>`;
   if(t.type==='mc'){
@@ -335,6 +335,25 @@ function idb(){return new Promise(res=>{try{const r=indexedDB.open('b1-audio',1)
 const urls={};
 async function getAudio(name){if(urls[name])return urls[name];if(!db)await idb();if(!db)return null;return new Promise(res=>{try{const q=db.transaction('a').objectStore('a').get(name);q.onsuccess=()=>{if(q.result){urls[name]=URL.createObjectURL(q.result);res(urls[name])}else res(null)};q.onerror=()=>res(null)}catch(e){res(null)}})}
 async function putAudio(f){urls[f.name]=URL.createObjectURL(f);if(!db)await idb();if(!db)return;try{db.transaction('a','readwrite').objectStore('a').put(f,f.name)}catch(e){}}
+// Recordings ship as parts of the artifact (≤31 MB each); glue them into one blob and keep it in IndexedDB.
+const loading={};
+const showPlayer=(e,u)=>{const pl=$('#pl');if(pl&&u&&S.ex===e.id&&S.part==='listening')pl.innerHTML=`<audio controls preload="metadata" src="${u}"></audio>`};
+async function loadAudio(e){
+  const u=await getAudio(e.audio);if(u)return showPlayer(e,u);
+  const pl=$('#pl');if(!e.audioParts){if(pl)pl.innerHTML='';return}
+  if(loading[e.id])return;loading[e.id]=1;
+  const mb=n=>Math.round(n/1048576);const chunks=[];let got=0;
+  try{
+    for(let i=1;i<=e.audioParts;i++){
+      const r=await fetch(`audio/${e.id}.${i}.mp3`);if(!r.ok)throw new Error('HTTP '+r.status);
+      const rd=r.body.getReader();
+      for(;;){const {done,value}=await rd.read();if(done)break;chunks.push(value);got+=value.length;
+        const el=$('#pl');if(el&&S.ex===e.id)el.innerHTML=`<p class="note">Загружаю запись: ${mb(got)} из ${mb(e.audioSize)} МБ</p>`}
+    }
+    const f=new File(chunks,e.audio,{type:'audio/mpeg'});await putAudio(f);showPlayer(e,urls[e.audio]);
+  }catch(err){const el=$('#pl');if(el&&S.ex===e.id)el.innerHTML=`<p class="note">Не удалось загрузить запись (${esc(err.message)}). Выберите MP3 с диска ниже.</p>`}
+  finally{delete loading[e.id]}
+}
 const simple=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
 
 /* ---------- part views ---------- */
@@ -352,12 +371,13 @@ function render(){
   const inApk=p.k==='listening'&&AB&&AB.hasAudio&&AB.hasAudio(e.audio);
   if(inApk)h+=`<div class="audio"><p><b>Запись экзамена</b> <span class="note">· задание I звучит один раз, остальные — дважды</span></p><audio controls preload="metadata" src="audio/${encodeURIComponent(e.audio)}"></audio></div>`;
   else if(p.k==='listening'&&e.audioUrl&&!window.claude)h+=`<div class="audio"><p><b>Запись экзамена</b> <span class="note">· задание I звучит один раз, остальные — дважды</span></p><audio controls preload="metadata" src="${esc(e.audioUrl)}"></audio><p class="note">Запись загружается с официального сайта certyfikatpolski.pl.</p></div>`;
+  else if(p.k==='listening'&&e.audioParts)h+=`<div class="audio" id="aud"><p><b>Запись экзамена</b> <span class="note">· задание I звучит один раз, остальные — дважды</span></p><div id="pl"><p class="note">Готовлю запись…</p></div><details class="tr"><summary>Не загружается? Выбрать MP3 с диска</summary>${e.audioUrl?`<p><a class="btn sm" href="${esc(e.audioUrl)}" target="_blank" rel="noopener">⬇ Скачать запись с certyfikatpolski.pl</a></p>`:''}<input type="file" id="mp3" accept="audio/*,.mp3" multiple></details></div>`;
   else if(p.k==='listening')h+=`<div class="audio" id="aud"><p><b>Запись экзамена:</b> ${esc(e.audio)}</p>${e.audioUrl?`<p><a class="btn sm" href="${esc(e.audioUrl)}" target="_blank" rel="noopener">⬇ Скачать запись с certyfikatpolski.pl</a></p>`:''}<p class="note">Скачайте запись и выберите MP3 ниже (можно сразу несколько файлов, приложение само разложит их по сессиям и запомнит в этом браузере). На экзамене задание I звучит один раз, остальные — дважды.</p><input type="file" id="mp3" accept="audio/*,.mp3" multiple><div id="pl"></div></div>`;
   h+=e[p.k].map((t,ti)=>renderTask(t,p.k,ti,checked)).join('');
   if(!checked)h+=`<div class="bar"><button class="btn pri" data-check>Проверить</button></div>`;
   main.innerHTML=h;
   if(T[e.id+'|'+p.k])runTimer();
-  if(p.k==='listening'&&!inApk&&document.getElementById('pl'))getAudio(e.audio).then(u=>{const pl=$('#pl');if(pl&&u)pl.innerHTML=`<audio controls preload="metadata" src="${u}"></audio>`});
+  if(p.k==='listening'&&!inApk&&document.getElementById('pl'))loadAudio(e);
 }
 
 function renderSpeaking(){

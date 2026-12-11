@@ -57,6 +57,7 @@ main{max-width:900px;margin:0 auto;padding:24px max(4vw,16px) 80px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 18px}
 .btn{min-height:44px;padding:8px 16px;border-radius:8px;border:2px solid var(--ink);background:var(--paper);font-weight:600}
 .btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.btn{text-decoration:none;color:inherit;display:inline-flex;align-items:center}
 .btn.sm{min-height:36px;padding:4px 12px;font-size:15px;border-width:1px}
 .btn:disabled{opacity:.5;cursor:default}
 .timer{font:700 22px Archivo,sans-serif;font-variant-numeric:tabular-nums;padding:4px 10px;border-radius:8px;background:var(--rose)}
@@ -351,7 +352,7 @@ function render(){
   const inApk=p.k==='listening'&&AB&&AB.hasAudio&&AB.hasAudio(e.audio);
   if(inApk)h+=`<div class="audio"><p><b>Запись экзамена</b> <span class="note">· задание I звучит один раз, остальные — дважды</span></p><audio controls preload="metadata" src="audio/${encodeURIComponent(e.audio)}"></audio></div>`;
   else if(p.k==='listening'&&e.audioUrl&&!window.claude)h+=`<div class="audio"><p><b>Запись экзамена</b> <span class="note">· задание I звучит один раз, остальные — дважды</span></p><audio controls preload="metadata" src="${esc(e.audioUrl)}"></audio><p class="note">Запись загружается с официального сайта certyfikatpolski.pl.</p></div>`;
-  else if(p.k==='listening')h+=`<div class="audio" id="aud"><p><b>Запись экзамена:</b> ${esc(e.audio)}</p><p class="note">Выберите MP3 из папки «Загрузки» (можно сразу все файлы, приложение само разложит их по сессиям и запомнит в этом браузере). На экзамене задание I звучит один раз, остальные — дважды.</p><input type="file" id="mp3" accept="audio/*,.mp3" multiple><div id="pl"></div></div>`;
+  else if(p.k==='listening')h+=`<div class="audio" id="aud"><p><b>Запись экзамена:</b> ${esc(e.audio)}</p>${e.audioUrl?`<p><a class="btn sm" href="${esc(e.audioUrl)}" target="_blank" rel="noopener">⬇ Скачать запись с certyfikatpolski.pl</a></p>`:''}<p class="note">Скачайте запись и выберите MP3 ниже (можно сразу несколько файлов, приложение само разложит их по сессиям и запомнит в этом браузере). На экзамене задание I звучит один раз, остальные — дважды.</p><input type="file" id="mp3" accept="audio/*,.mp3" multiple><div id="pl"></div></div>`;
   h+=e[p.k].map((t,ti)=>renderTask(t,p.k,ti,checked)).join('');
   if(!checked)h+=`<div class="bar"><button class="btn pri" data-check>Проверить</button></div>`;
   main.innerHTML=h;

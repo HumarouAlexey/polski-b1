@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тренажёр B1 по польскому</title>
+<meta name="claude:search" content="Тренажёр для подготовки к государственному экзамену по польскому языку уровня B1 на реальных арканах прошлых лет. Можно решать аудирование, чтение, грамматику и устную часть, проверять ответы по официальному ключу и смотреть свои ошибки. Похоже на экзаменационный бланк с красной шапкой и картой результатов по сессиям.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study tool, calm and exact, like a well-made exam booklet
+   IDEA the official arkusz egzaminacyjny: red-and-white header band, numbered tasks, answer boxes, a score card
+   PICTURE the "karta wyników": a grid of every past session × part, each cell filled to its %, 50% line marked
+   COLOUR white paper, ink near-black, Polish red #d4213d as the band and marks, pale rose for answer fields, green/red only for right/wrong
+   TYPE Archivo 800 for headings and numbers + Source Sans 3 for reading text
+   LAYOUT red band with title, session picker and score grid; tabs for the parts; one sheet column of tasks below (max 860px); phone: stacked, grid scrolls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141213);--paper:light-dark(#ffffff,#1c191a);--ink:light-dark(#1b1a1c,#f1eded);--mute:light-dark(#5f5a5d,#b3abae);--red:light-dark(#d4213d,#ef4a62);--band:light-dark(#d4213d,#7d1326);--rose:light-dark(#fdecef,#2c1c20);--line:light-dark(#e6dfe1,#3a3235);--ok:light-dark(#137a4b,#45c98a);--okbg:light-dark(#e3f5ec,#12301f);--bad:light-dark(#b3122d,#ff6b81);--badbg:light-dark(#fde3e7,#3a1419);--warn:light-dark(#8a5a00,#f1b84a);--warnbg:light-dark(#fff3d6,#33270c)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:Archivo,system-ui,sans-serif;letter-spacing:-.02em}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.band{background:var(--band);color:#fff;padding:22px max(4vw,16px) 26px}
+.top{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:start}
+.band h1{font-size:clamp(30px,4vw,46px);line-height:1.05;margin:0 0 10px;font-weight:800;text-wrap:balance}
+.band p{margin:0 0 16px;max-width:46ch;color:#ffe3e8}
+.pick{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pick label{font-weight:600}
+.pick select{min-height:44px;padding:6px 12px;border-radius:8px;border:2px solid #fff;background:#fff;color:#1b1a1c;font-size:16px}
+.card{background:#fff;color:#1b1a1c;border-radius:10px;padding:14px 16px 12px}
+.card h2{font-size:18px;margin:0 0 8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.card h2 small{font:400 14px "Source Sans 3",sans-serif;color:#5f5a5d}
+.gridwrap{overflow-x:auto}
+table.map{border-collapse:separate;border-spacing:3px;width:100%;font-size:14px}
+.map th{font-weight:600;text-align:left;white-space:nowrap;padding:0 6px 0 0;color:#5f5a5d}
+.map thead th{text-align:center;padding:0 0 4px}
+.map td{padding:0;height:24px;min-width:64px}
+.cell{display:block;width:100%;height:24px;border:0;border-radius:4px;background:#f4eef0;position:relative;overflow:hidden;color:#1b1a1c;font:600 13px Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.cell i{position:absolute;inset:0 auto 0 0;background:#f5b3bf}
+.cell.pass i{background:#9ed9bb}
+.cell::after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px dashed #00000040}
+.cell span{position:relative}
+.cell.cur{outline:2px solid #1b1a1c;outline-offset:1px}
+.legend{font-size:13px;color:#5f5a5d;margin-top:6px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs div{max-width:1240px;margin:0 auto;display:flex;gap:4px;overflow-x:auto;padding:0 max(4vw,16px)}
+nav.tabs button{flex:none;border:0;background:none;padding:14px 14px 11px;border-bottom:3px solid transparent;font-weight:600;color:var(--mute);min-height:48px}
+nav.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--red)}
+main{max-width:900px;margin:0 auto;padding:24px max(4vw,16px) 80px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:12px}
+.head h2{font-size:32px;line-height:1.05;margin:0}
+.head .meta{color:var(--mute);font-size:15px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 18px}
+.btn{min-height:44px;padding:8px 16px;border-radius:8px;border:2px solid var(--ink);background:var(--paper);font-weight:600}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.btn.sm{min-height:36px;padding:4px 12px;font-size:15px;border-width:1px}
+.btn:disabled{opacity:.5;cursor:default}
+.timer{font:700 22px Archivo,sans-serif;font-variant-numeric:tabular-nums;padding:4px 10px;border-radius:8px;background:var(--rose)}
+.timer.over{background:var(--badbg);color:var(--bad)}
+.score{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:14px 16px;border-radius:10px;margin:0 0 18px;background:var(--rose)}
+.score .num{font-size:40px;line-height:1}
+.score.pass{background:var(--okbg)}
+.score.fail{background:var(--badbg)}
+.task{border-top:2px solid var(--ink);padding:16px 0 26px}
+.task h3{font-size:20px;margin:0 0 6px;display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.task h3 small{font:600 15px "Source Sans 3",sans-serif;color:var(--mute);white-space:nowrap}
+.instr{color:var(--mute);margin:0 0 12px}
+.ex{font-size:15px;color:var(--mute);margin:-4px 0 12px}
+.text{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:0 0 14px;line-height:1.75}
+.text p{margin:0 0 .8em}
+.text p:last-child{margin:0}
+.text h4{margin:0 0 8px;font:700 18px Archivo,sans-serif}
+.item{padding:10px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.q{font-weight:600;margin:0 0 6px;white-space:pre-line}
+.q b{font:800 15px Archivo,sans-serif;color:var(--red);margin-right:6px}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{display:flex;gap:10px;align-items:flex-start;text-align:left;border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:9px 12px;min-height:44px}
+.opt em{font:700 15px Archivo,sans-serif;font-style:normal;color:var(--mute);min-width:1.2em}
+.opt[aria-pressed=true]{border-color:var(--red);background:var(--rose)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.tf{display:flex;gap:6px;flex:none}
+.tf .opt{min-width:68px;justify-content:center}
+.row{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.row .q{margin:0;flex:1 1 260px}
+select.g,input.g{border:0;border-bottom:2px solid var(--red);background:var(--rose);border-radius:4px 4px 0 0;padding:2px 6px;font-size:16px;min-height:34px;max-width:100%}
+input.g{width:12em}
+select.g.right,input.g.right{border-color:var(--ok);background:var(--okbg)}
+select.g.wrong,input.g.wrong{border-color:var(--bad);background:var(--badbg)}
+.gn{font:800 12px Archivo,sans-serif;color:var(--red);vertical-align:super;margin-right:2px}
+.fix{font-size:14px;color:var(--ok);font-weight:700;margin-left:4px}
+.opts-box{display:grid;gap:6px;margin:0 0 14px}
+.opts-box div{display:flex;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.opts-box b{font:800 16px Archivo,sans-serif;color:var(--red);min-width:1.4em}
+.opts-box .used{opacity:.45}
+.bank{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.bank span{border:1px dashed var(--red);border-radius:20px;padding:2px 12px;font-weight:600}
+textarea{width:100%;min-height:64px;border:1px solid var(--line);border-bottom:2px solid var(--red);background:var(--rose);border-radius:6px;padding:8px 10px;font-size:16px;resize:vertical}
+.verdict{margin-top:6px;font-size:15px;padding:6px 10px;border-radius:6px}
+.verdict.right{background:var(--okbg);color:var(--ok)}
+.verdict.wrong{background:var(--badbg);color:var(--bad)}
+.verdict.pending{background:var(--warnbg);color:var(--warn)}
+.verdict .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+details.tr{margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:var(--paper)}
+details.tr summary{font-weight:600;cursor:pointer;min-height:32px}
+details.tr pre{white-space:pre-wrap;font:15px/1.6 "Source Sans 3",sans-serif;margin:8px 0 0}
+.audio{border:2px dashed var(--red);border-radius:10px;padding:14px 16px;margin:0 0 18px;background:var(--rose)}
+.audio audio{width:100%;margin-top:8px}
+.audio p{margin:0 0 6px}
+.note{font-size:15px;color:var(--mute)}
+.empty{padding:28px;border:1px dashed var(--line);border-radius:10px;text-align:center;color:var(--mute)}
+.sp{display:grid;gap:16px}
+.sp .task{padding-bottom:16px}
+.scene{background:var(--rose);border-radius:10px;padding:14px 16px;font-style:italic}
+.chat{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.msg{max-width:85%;padding:8px 12px;border-radius:10px;white-space:pre-wrap}
+.msg.ex{align-self:flex-start;background:var(--rose)}
+.msg.me{align-self:flex-end;background:var(--okbg)}
+.fb{white-space:pre-wrap;background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:6px;padding:10px 12px;margin-top:10px;font-size:16px}
+.mic[aria-pressed=true]{background:var(--red);color:#fff;border-color:var(--red)}
+.mis{border-bottom:1px solid var(--line);padding:10px 0}
+.mis .src{font-size:14px;color:var(--mute)}
+.pic{margin:0 0 14px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.pic img{display:block;width:100%;max-width:660px;margin:0 auto}
+.hide{display:none!important}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.head h2{font-size:26px}.map td{min-width:52px}body{font-size:16px}}
+@media(prefers-reduced-motion:no-preference){.cell i{transition:width .5s ease}}
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="top">
+    <div>
+      <h1>Egzamin certyfikatowy B1: тренажёр</h1>
+      <p>Настоящие арканы 2021–2024 годов с официальными ключами. Аудирование, чтение, грамматика и устная часть. Письмо готовится отдельно.</p>
+      <div class="pick"><label for="sess">Сессия</label><select id="sess"></select></div>
+    </div>
+    <div class="card">
+      <h2>Karta wyników <small>для зачёта нужно ≥ 50% в каждой части</small></h2>
+      <div class="gridwrap"><table class="map" id="map"><tbody><tr><td>Загрузка…</td></tr></tbody></table></div>
+      <div class="legend">Нажмите на клетку, чтобы открыть эту часть. Пунктир отмечает 50%.</div>
+    </div>
+  </div>
+</header>
+<nav class="tabs" aria-label="Части экзамена"><div role="tablist" id="tabs"></div></nav>
+<main id="main"><div class="empty">Загружаю экзамены…</div></main>
+
+<script>
+{
+const PARTS=[
+  {k:'listening',n:'Rozumienie ze słuchu',s:'Słuchanie',min:30},
+  {k:'reading',n:'Rozumienie tekstów pisanych',s:'Czytanie',min:40},
+  {k:'grammar',n:'Poprawność gramatyczna',s:'Gramatyka',min:45},
+  {k:'speaking',n:'Mówienie',s:'Mówienie',min:15},
+  {k:'mistakes',n:'Мои ошибки',s:'Ошибки'}
+];
+const SPEAK=[
+ {scene:'Targ warzywny w słoneczny dzień. Starsza kobieta z koszykiem kupuje pomidory, sprzedawca waży je na wadze. W tle stragany z owocami, kwiatami i miodem, dużo ludzi.',mono:'Gdzie najchętniej robię zakupy? Proszę opowiedzieć, gdzie i jak Pani / Pan robi zakupy. Czy woli Pani / Pan sklepy internetowe czy tradycyjne? Dlaczego?',sit:'Kupiła Pani / Kupił Pan w sklepie internetowym buty, ale są za małe. Dzwoni Pani / Pan do sklepu, wyjaśnia problem i ustala, jak je wymienić albo zwrócić.'},
+ {scene:'Nowoczesne biuro. Młoda kobieta pokazuje kolegom wykres na dużym ekranie. Przy stole siedzą cztery osoby z laptopami i kubkami kawy, jedna robi notatki, ktoś się uśmiecha.',mono:'Moja wymarzona praca. Proszę opowiedzieć, jaką pracę chciałaby Pani / chciałby Pan wykonywać i dlaczego. Co jest dla Pani / Pana ważniejsze: pieniądze czy atmosfera w pracy?',sit:'Chce Pani / Pan zapisać się na kurs języka polskiego. Dzwoni Pani / Pan do szkoły językowej i pyta o poziomy, terminy zajęć, ceny i możliwość lekcji online.'},
+ {scene:'Rodzina na pikniku w parku: rodzice, dwoje małych dzieci i pies na kocu. Obok kosz z kanapkami i owocami. W tle jezioro i rowerzyści. Jest ciepło, chyba wiosna albo lato.',mono:'Jak lubię spędzać weekend? Proszę opowiedzieć o swoim typowym weekendzie i o weekendzie, który był dla Pani / Pana szczególnie udany.',sit:'Pani / Pana sąsiad bardzo głośno słucha muzyki późnym wieczorem, a Pani / Pan rano idzie do pracy. Rozmawia Pani / Pan z nim i próbuje rozwiązać problem.'},
+ {scene:'Gabinet lekarski. Lekarka w białym fartuchu rozmawia z pacjentem, który trzyma się za gardło. Na biurku komputer, stetoskop i recepty. Pacjent wygląda na zmęczonego.',mono:'Co robię, żeby być zdrowym? Proszę opowiedzieć o swoich zdrowych i niezdrowych nawykach. Co chciałaby Pani / chciałby Pan zmienić?',sit:'Musi Pani / Pan przełożyć wizytę u dentysty, bo wyjeżdża Pani / Pan służbowo. Dzwoni Pani / Pan do przychodni, wyjaśnia sytuację i ustala nowy termin.'},
+ {scene:'Duży dworzec kolejowy. Tłum ludzi z walizkami, tablica odjazdów, na której kilka pociągów jest opóźnionych. Młoda kobieta pyta konduktora o peron, mężczyzna obok patrzy nerwowo na zegarek.',mono:'Najciekawsza podróż w moim życiu. Proszę opowiedzieć, dokąd, kiedy i z kim Pani / Pan pojechała / pojechał i co się wtedy wydarzyło.',sit:'Pociąg, którym Pani / Pan jedzie, ma godzinę opóźnienia i nie zdąży Pani / Pan na ważne spotkanie. Dzwoni Pani / Pan do kolegi z pracy, wyjaśnia sytuację i proponuje rozwiązanie.'},
+ {scene:'Domowa kuchnia. Ojciec i nastoletnia córka razem gotują: ona kroi warzywa, on miesza coś w garnku. Na stole otwarta książka kucharska, mąka i jajka. Oboje się śmieją.',mono:'Tradycyjna kuchnia w moim kraju. Proszę opowiedzieć o typowych potrawach z Pani / Pana kraju i o tym, co Pani / Pan najbardziej lubi w polskiej kuchni.',sit:'Zaprasza Pani / Pan polskich znajomych na kolację. Rozmawia Pani / Pan z koleżanką: ustalacie datę, godzinę, menu i to, kto co przyniesie.'},
+ {scene:'Grupa wolontariuszy w kamizelkach odblaskowych sprząta las. Mają rękawiczki i duże worki na śmieci. Jakiś chłopiec pokazuje plastikową butelkę. Jest jesień, na ziemi leżą liście.',mono:'Czy ekologia jest dla mnie ważna? Proszę opowiedzieć, co Pani / Pan robi dla środowiska na co dzień i co powinny robić państwo i firmy.',sit:'Szuka Pani / Pan mieszkania do wynajęcia. Dzwoni Pani / Pan w sprawie ogłoszenia i pyta o cenę, opłaty, lokalizację, umeblowanie i termin oglądania.'},
+ {scene:'Starszy pan siedzi na kanapie ze smartfonem, a wnuczka pokazuje mu, jak zrobić wideorozmowę. Na stoliku herbata i okulary. Dziadek jest trochę zdziwiony, ale zadowolony.',mono:'Internet w moim życiu. Proszę opowiedzieć, do czego używa Pani / Pan internetu. Jakie widzi Pani / Pan zalety i wady życia online?',sit:'Zgubiła Pani / Zgubił Pan portfel w autobusie miejskim. Dzwoni Pani / Pan do biura rzeczy znalezionych, opisuje portfel i jego zawartość i pyta, co trzeba zrobić.'},
+ {scene:'Bieg uliczny w mieście. Biegacze z numerami startowymi mijają metę, kibice trzymają kolorowe transparenty i klaszczą. Jedna biegaczka podnosi ręce z radości.',mono:'Sport w moim życiu. Proszę opowiedzieć, czy uprawia Pani / Pan sport, jaki i dlaczego. Czy warto oglądać sport w telewizji?',sit:'Chce Pani / Pan zapisać się na siłownię. Rozmawia Pani / Pan z recepcjonistą o karnetach, cenach, godzinach otwarcia i zajęciach grupowych.'},
+ {scene:'Urząd. Ludzie czekają w kolejce przy okienku, na ekranie wyświetlają się numerki. Mężczyzna przy stoliku wypełnia formularz, kobieta z dzieckiem patrzy na zegar.',mono:'Moje pierwsze tygodnie w nowym miejscu. Proszę opowiedzieć, co było łatwe, a co trudne, kiedy zaczynała Pani / zaczynał Pan życie w nowym mieście lub kraju.',sit:'Przyjeżdża Pani / Pan do hotelu i okazuje się, że pokój jest brudny, a klimatyzacja nie działa. Rozmawia Pani / Pan z recepcją i prosi o rozwiązanie problemu.'},
+ {scene:'Przyjęcie urodzinowe w domu. Przy stole kilka osób w różnym wieku, na środku tort ze świeczkami, balony pod sufitem. Starsza kobieta wznosi toast, wszyscy się uśmiechają.',mono:'Najważniejsze święto w moim kraju. Proszę opowiedzieć, jak się je obchodzi, co się je i jakie są tradycje. Czy podobne święto jest w Polsce?',sit:'Przyjaciel zaprasza Panią / Pana na urodziny, ale tego dnia ma Pani / Pan inne ważne plany. Dzwoni Pani / Pan, dziękuje, przeprasza, wyjaśnia powód i proponuje inny termin spotkania.'},
+ {scene:'Biblioteka uniwersytecka. Studentka siedzi przy laptopie, obok stos książek i kolorowe karteczki. W tle wysokie regały i kilka osób przy stołach. Za oknem pada śnieg.',mono:'Jak najlepiej uczyć się języka obcego? Proszę opowiedzieć o swoich metodach nauki polskiego. Co pomaga, a co przeszkadza?',sit:'Chce Pani / Pan kupić bilety do teatru dla grupy sześciu znajomych. Dzwoni Pani / Pan do kasy teatru i pyta o terminy, miejsca, zniżki i sposób płatności.'}
+];
+const INTRO=['Jak się Pani / Pan nazywa?','Skąd Pani / Pan pochodzi?','Gdzie Pani / Pan teraz mieszka?','Czym się Pani / Pan zajmuje?','Dlaczego uczy się Pani / Pan języka polskiego?','Jak długo uczy się Pani / Pan polskiego?','Co Pani / Pan lubi robić w wolnym czasie?'];
+const PHRASES={
+ photo:['Na zdjęciu widzę…','Na pierwszym planie / w tle…','Po lewej / po prawej stronie…','Wydaje mi się, że… / Prawdopodobnie…','Ta osoba wygląda na zadowoloną / zmęczoną.','Myślę, że za chwilę…'],
+ mono:['Chciałabym / Chciałbym opowiedzieć o…','Moim zdaniem… / Uważam, że…','Po pierwsze… po drugie… na koniec…','Na przykład… / Dzięki temu…','Z jednej strony…, z drugiej strony…','Podsumowując…'],
+ sit:['Dzień dobry, dzwonię w sprawie…','Chciałabym / Chciałbym zapytać, czy…','Czy mogłaby Pani / mógłby Pan…?','Niestety mam problem: …','A jak wygląda sprawa z…?','W takim razie proponuję…','Dziękuję bardzo, do widzenia.']
+};
+
+let EX=[];
+const KEY='b1-trainer-v1';
+let S={ex:null,part:'listening',ans:{},chk:{},ovr:{},spk:{},speakSet:0};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=s=>document.querySelector(s);
+const main=$('#main');
+const caps={};
+const pm=(n)=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+// Android app: speech and dictation come from the native bridge instead of Claude.
+const AB=window.AndroidB1;let abTts=null,abDict=null;
+if(AB){
+  const cbs={};let n=0;
+  window.__ttsDone=id=>{const f=cbs[id];delete cbs[id];f&&f()};
+  abTts={speak(x){const text=Array.isArray(x)?x.map(l=>l.text).join('\n'):String(x);const id=String(++n);return new Promise(r=>{cbs[id]=r;AB.speak(text,id)})},stop(){AB.stopSpeak();Object.keys(cbs).forEach(k=>window.__ttsDone(k))}};
+  const h={p(){},f(){},s(){}};
+  window.__dict=(kind,text)=>{if(kind==='final')h.f({text});h.s({state:'idle',reason:kind})};
+  abDict={onPartial:f=>{h.p=f},onFinal:f=>{h.f=f},onState:f=>{h.s=f},start(){h.s({state:'listening'});AB.listen();return Promise.resolve()},stop(){h.s({state:'idle',reason:'stopped'});return Promise.resolve()}};
+}
+// Plain website: the browser's own Web Speech API.
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!AB&&'speechSynthesis' in window){
+  abTts={speak(x){const lines=(Array.isArray(x)?x.map(l=>l.text):[String(x)]).filter(Boolean);speechSynthesis.cancel();
+    const v=speechSynthesis.getVoices().find(v=>/^pl/i.test(v.lang));
+    return new Promise(res=>{if(!lines.length)return res();lines.forEach((t,i)=>{const u=new SpeechSynthesisUtterance(t);u.lang='pl-PL';if(v)u.voice=v;if(i===lines.length-1){u.onend=()=>res();u.onerror=()=>res()}speechSynthesis.speak(u)})})},
+    stop(){speechSynthesis.cancel()}};
+}
+if(!AB&&SR){
+  const h={p(){},f(){},s(){}};let rec=null;
+  abDict={onPartial:f=>{h.p=f},onFinal:f=>{h.f=f},onState:f=>{h.s=f},
+    start(){rec=new SR();rec.lang='pl-PL';rec.interimResults=true;rec.continuous=true;
+      rec.onresult=ev=>{let interim='';for(let i=ev.resultIndex;i<ev.results.length;i++){const r=ev.results[i];if(r.isFinal)h.f({text:r[0].transcript.trim()});else interim+=r[0].transcript}h.p({text:interim.trim()})};
+      rec.onerror=e=>{h.s({state:'idle',reason:e.error})};rec.onend=()=>{rec=null;h.s({state:'idle',reason:'stopped'})};
+      try{rec.start()}catch(e){return Promise.reject({code:'not_granted'})}h.s({state:'listening'});return Promise.resolve()},
+    stop(){if(rec)rec.stop();return Promise.resolve()}};
+}
+pm('sample').then(x=>{caps.sample=x;rerenderSoft()});
+pm('dictation').then(x=>{caps.dict=x||abDict;rerenderSoft()});
+pm('tts').then(x=>{caps.tts=x||abTts;rerenderSoft()});
+function rerenderSoft(){if(EX.length&&(S.part==='speaking'||S.part==='listening'||S.part==='grammar'))render()}
+
+/* ---------- scoring ---------- */
+const norm=s=>String(s??'').toLowerCase().replace(/[…]|\.\.\./g,' ').replace(/[?!.,;:„”"«»–—-]/g,' ').replace(/\s+/g,' ').trim();
+function itemsOf(t){return t.type==='inline'||t.type==='fill'?t.gaps:t.items}
+const wOf=it=>Array.isArray(it.a)?it.a.length:1;
+const unitsOf=t=>itemsOf(t).reduce((n,it)=>n+(t.type==='match'?wOf(it):1),0);
+function ansOf(p,ti){const e=S.ans[S.ex]||{};return ((e[p]||{})[ti])||{}}
+function setAns(p,ti,ii,v){const e=S.ans[S.ex]??={};const q=e[p]??={};const t=q[ti]??={};t[ii]=v;save()}
+function judge(t,it,v,p,ti,ii){
+  if(v==null||v==='')return 0;
+  const o=(S.ovr[S.ex]?.[p]?.[ti]?.[ii]);
+  switch(t.type){
+    case 'mc':case 'inline':return v===it.a?1:0;
+    case 'tf':return v===it.a?1:0;
+    case 'match':{const a=[].concat(it.a);const g=[].concat(v).filter(Boolean);if(a.length>1){let n=0;g.forEach(x=>{if(a.includes(x))n++});return new Set(g).size===g.length?n/a.length:0}return g[0]===a[0]?1:0}
+    case 'fill':return it.a.some(a=>norm(a)===norm(v))?1:0;
+    case 'write':{if(o!=null)return o;const u=norm(v);if(it.a.some(a=>norm(a)===u))return 1;if(it.a.some(a=>{const n=norm(a);return n.split(' ').length<=2&&u.startsWith(n+' ')}))return 1;return null}
+  }
+  return 0;
+}
+function scorePart(e,p){
+  let got=0,max=0,pending=0;
+  (e[p]||[]).forEach((t,ti)=>{
+    const its=itemsOf(t);const per=t.points/unitsOf(t);max+=t.points;
+    const a=(S.ans[e.id]?.[p]?.[ti])||{};
+    its.forEach((it,ii)=>{const r=judgeFor(e.id,t,it,a[ii],p,ti,ii);if(r==null)pending++;else got+=r*per*(t.type==='match'?wOf(it):1)});
+  });
+  return {got:Math.round(got*100)/100,max,pending};
+}
+function judgeFor(id,t,it,v,p,ti,ii){const cur=S.ex;S.ex=id;const r=judge(t,it,v,p,ti,ii);S.ex=cur;return r}
+
+/* ---------- score map ---------- */
+function renderMap(){
+  const parts=PARTS.slice(0,3);
+  $('#map').innerHTML='<thead><tr><th></th>'+parts.map(p=>`<th>${p.s}</th>`).join('')+'</tr></thead><tbody>'+
+    EX.map(e=>'<tr><th>'+esc(e.label)+'</th>'+parts.map(p=>{
+      const done=S.chk[e.id]?.[p.k];
+      if(!done)return `<td><button class="cell${e.id===S.ex&&S.part===p.k?' cur':''}" data-go="${esc(e.id)}|${p.k}" aria-label="${esc(e.label)}, ${p.s}: не решено"><span>·</span></button></td>`;
+      const s=scorePart(e,p.k);const pc=Math.round(100*s.got/s.max);
+      return `<td><button class="cell${pc>=50?' pass':''}${e.id===S.ex&&S.part===p.k?' cur':''}" data-go="${esc(e.id)}|${p.k}" aria-label="${esc(e.label)}, ${p.s}: ${pc}%"><i style="width:${pc}%"></i><span>${pc}%</span></button></td>`;
+    }).join('')+'</tr>').join('')+'</tbody>';
+}
+
+/* ---------- tabs ---------- */
+function renderTabs(){
+  $('#tabs').innerHTML=PARTS.map(p=>`<button role="tab" aria-selected="${S.part===p.k}" data-tab="${p.k}">${p.s}</button>`).join('');
+}
+
+/* ---------- timers ---------- */
+let tick=null;const T={};
+function timerHtml(p){const key=S.ex+'|'+p.k;const t=T[key];
+  if(!t)return `<button class="btn sm" data-timer="${p.k}">Таймер ${p.min} мин</button>`;
+  return `<span class="timer" id="tm"></span><button class="btn sm" data-timer-stop="${p.k}">Стоп</button>`}
+function runTimer(){clearInterval(tick);const el=()=>$('#tm');const key=S.ex+'|'+S.part;
+  tick=setInterval(()=>{const t=T[key],x=el();if(!t||!x)return;const left=Math.round((t.end-Date.now())/1000);const a=Math.abs(left);x.textContent=(left<0?'−':'')+String(Math.floor(a/60)).padStart(2,'0')+':'+String(a%60).padStart(2,'0');x.classList.toggle('over',left<0)},500)}
+
+/* ---------- task rendering ---------- */
+const L='abcdefgh';
+function paras(s){return String(s||'').split(/\n\s*\n/).map(x=>'<p>'+esc(x).replace(/\n/g,'<br>')+'</p>').join('')}
+function gapText(t,p,ti,fn){
+  return String(t.text||'').split(/\n\s*\n/).map(par=>'<p>'+esc(par).replace(/\n/g,'<br>').replace(/\[\[(\d+)\]\]/g,(m,n)=>fn(+n-1))+'</p>').join('');
+}
+function renderTask(t,p,ti,checked){
+  const a=ansOf(p,ti);const its=itemsOf(t);
+  const cls=(r)=>!checked?'':r==null?'':r>=1?' right':' wrong';
+  let h=`<section class="task" id="t-${p}-${ti}"><h3><span>${esc(t.no)}.${t.title?' '+esc(t.title):''}</span><small>${checked?taskScore(t,p,ti)+' / ':''}${fmt(t.points)} pkt</small></h3><p class="instr">${esc(t.instr)}</p>`;
+  if(t.example)h+=`<p class="ex">Przykład: ${esc(t.example)}</p>`;
+  if(t.img)h+=`<figure class="pic"><img src="${esc(t.img)}" alt="Страница экзамена с иллюстрациями к заданию" loading="lazy"></figure>`;
+  if(p==='listening'&&!checked&&caps.tts&&t.transcript)h+=`<p><button class="btn sm" data-say="${ti}">▶ Озвучить задание</button> <span class="note">если нет MP3</span></p>`;
+  if(t.type==='mc'){
+    if(t.text)h+=`<div class="text">${paras(t.text)}</div>`;
+    h+=t.items.map((it,ii)=>{const r=judge(t,it,a[ii],p,ti,ii);return `<div class="item">${it.text?`<div class="text">${paras(it.text)}</div>`:''}<p class="q"><b>${ii+1}</b>${esc(it.q)}</p><div class="opts">${it.opts.map((o,oi)=>{let c='';if(checked){if(oi===it.a)c=' right';else if(a[ii]===oi)c=' wrong'}return `<button class="opt${c}" aria-pressed="${a[ii]===oi}" data-set="${p}|${ti}|${ii}|${oi}" ${checked?'disabled':''}><em>${L[oi]})</em><span>${esc(o)}</span></button>`}).join('')}</div></div>`}).join('');
+  }else if(t.type==='tf'){
+    if(t.text)h+=`<div class="text">${t.title?'':''}${paras(t.text)}</div>`;
+    h+=t.items.map((it,ii)=>`<div class="item row"><p class="q"><b>${ii+1}</b>${esc(it.q)}</p><div class="tf">${[true,false].map(v=>{let c='';if(checked){if(v===it.a)c=' right';else if(a[ii]===v)c=' wrong'}return `<button class="opt${c}" aria-pressed="${a[ii]===v}" data-set="${p}|${ti}|${ii}|${v?'T':'F'}" ${checked?'disabled':''}>${v?'TAK':'NIE'}</button>`}).join('')}</div></div>`).join('');
+  }else if(t.type==='match'){
+    const ex=t.ex||[];
+    const sel=(ii,slot,n)=>{const v=[].concat(a[ii]??[]);const cur=v[slot]??'';const it=t.items[ii];const ok=checked?([].concat(it.a).includes(cur)&&(n===1?cur===it.a||cur===[].concat(it.a)[0]:true)):null;
+      return `<select class="g${checked?(ok?' right':' wrong'):''}" data-sel="${p}|${ti}|${ii}|${slot}|${n}" aria-label="Ответ ${ii+1}" ${checked?'disabled':''}><option value="">—</option>${t.options.map(o=>`<option ${o.k===cur?'selected':''} ${ex.includes(o.k)?'disabled':''}>${esc(o.k)}</option>`).join('')}</select>`};
+    const sels=(ii)=>{const n=[].concat(t.items[ii].a).length;let s='';for(let k=0;k<n;k++)s+=sel(ii,k,n)+' ';if(checked&&judge(t,t.items[ii],a[ii],p,ti,ii)<1)s+=`<span class="fix">→ ${esc([].concat(t.items[ii].a).join(', '))}</span>`;return s};
+    if(t.text&&/\[\[\d+\]\]/.test(t.text)){
+      h+=`<div class="text">${gapText(t,p,ti,i=>`<span class="gn">${i+1}</span>${sels(i)}`)}</div>`;
+      h+=`<div class="opts-box">${t.options.map(o=>`<div class="${ex.includes(o.k)?'used':''}"><b>${esc(o.k)}</b><span>${esc(o.t)}</span></div>`).join('')}</div>`;
+    }else{
+      if(t.text)h+=`<div class="text">${paras(t.text)}</div>`;
+      h+=`<div class="opts-box">${t.options.map(o=>`<div class="${ex.includes(o.k)?'used':''}"><b>${esc(o.k)}</b><span>${esc(o.t)}</span></div>`).join('')}</div>`;
+      h+=t.items.map((it,ii)=>`<div class="item row"><p class="q"><b>${ii+1}</b>${esc(it.q)}</p><div>${sels(ii)}</div></div>`).join('');
+    }
+  }else if(t.type==='inline'){
+    h+=`<div class="text">${t.title?`<h4>${esc(t.title)}</h4>`:''}${gapText(t,p,ti,i=>{const g=t.gaps[i];if(!g)return '[?]';const r=judge(t,g,a[i],p,ti,i);return `<span class="gn">${i+1}</span><select class="g${cls(r==null?(checked?0:null):r)}" data-sel="${p}|${ti}|${i}|n" aria-label="Пропуск ${i+1}" ${checked?'disabled':''}><option value="">(${esc(g.opts.join(', '))})</option>${g.opts.map((o,oi)=>`<option value="${oi}" ${a[i]===oi?'selected':''}>${esc(o)}</option>`).join('')}</select>${checked&&r<1?`<span class="fix">→ ${esc(g.opts[g.a])}</span>`:''}`})}</div>`;
+  }else if(t.type==='fill'){
+    if(t.bank)h+=`<div class="bank">${t.bank.map(w=>`<span>${esc(w)}</span>`).join('')}</div>`;
+    h+=`<div class="text">${t.title?`<h4>${esc(t.title)}</h4>`:''}${gapText(t,p,ti,i=>{const g=t.gaps[i];if(!g)return '[?]';const r=judge(t,g,a[i],p,ti,i);return `<span class="gn">${i+1}</span><input class="g${checked?(r>=1?' right':' wrong'):''}" data-inp="${p}|${ti}|${i}" value="${esc(a[i]??'')}" aria-label="Пропуск ${i+1}" autocomplete="off" autocapitalize="off" spellcheck="false" ${checked?'disabled':''}>${g.hint?` <span class="note">(${esc(g.hint)})</span>`:''}${checked&&r<1?`<span class="fix">→ ${esc(g.a.join(' / '))}</span>`:''}`})}</div>`;
+  }else if(t.type==='write'){
+    h+=t.items.map((it,ii)=>{const r=judge(t,it,a[ii],p,ti,ii);let v='';
+      if(checked){const right=`Ключ: ${esc(it.a[0])}${it.a.length>1?` <span class="note">(также: ${esc(it.a.slice(1).join(' · '))})</span>`:''}${it.note?`<br><span class="note">${esc(it.note)}</span>`:''}`;
+        if(r==null)v=`<div class="verdict pending">Не совпало с ключом дословно. ${right}<div class="acts"><button class="btn sm" data-ovr="${p}|${ti}|${ii}|1">Засчитать</button><button class="btn sm" data-ovr="${p}|${ti}|${ii}|0">Не засчитывать</button>${caps.sample&&a[ii]?`<button class="btn sm" data-ask="${p}|${ti}|${ii}">Спросить Claude</button>`:''}</div><div class="fb hide" id="ask-${p}-${ti}-${ii}"></div></div>`;
+        else v=`<div class="verdict ${r>=1?'right':'wrong'}">${r>=1?'Верно. ':''}${right}${S.ovr[S.ex]?.[p]?.[ti]?.[ii]!=null?` <button class="btn sm" data-ovr="${p}|${ti}|${ii}|x">Отменить оценку</button>`:''}</div>`}
+      return `<div class="item"><p class="q"><b>${ii+1}</b>${esc(it.q)}</p>${it.hint?`<p class="note">(${esc(it.hint)})</p>`:''}<textarea data-inp="${p}|${ti}|${ii}" rows="2" aria-label="Ответ ${ii+1}" spellcheck="false" ${checked?'disabled':''}>${esc(a[ii]??'')}</textarea>${v}</div>`}).join('');
+  }
+  if(p==='listening'&&t.transcript)h+=`<details class="tr"${checked?'':''}><summary>${checked?'Транскрипция':'Транскрипция (откройте после проверки)'}</summary><pre>${esc(t.transcript)}</pre></details>`;
+  return h+'</section>';
+}
+const fmt=n=>String(Math.round(n*100)/100).replace('.',',');
+function taskScore(t,p,ti){const its=itemsOf(t);const a=ansOf(p,ti);let g=0;its.forEach((it,ii)=>{const r=judge(t,it,a[ii],p,ti,ii);if(r)g+=r*(t.type==='match'?wOf(it):1)});return fmt(g*t.points/unitsOf(t))}
+
+/* ---------- audio ---------- */
+let db=null;
+function idb(){return new Promise(res=>{try{const r=indexedDB.open('b1-audio',1);r.onupgradeneeded=()=>r.result.createObjectStore('a');r.onsuccess=()=>{db=r.result;res(db)};r.onerror=()=>res(null)}catch(e){res(null)}})}
+const urls={};
+async function getAudio(name){if(urls[name])return urls[name];if(!db)await idb();if(!db)return null;return new Promise(res=>{try{const q=db.transaction('a').objectStore('a').get(name);q.onsuccess=()=>{if(q.result){urls[name]=URL.createObjectURL(q.result);res(urls[name])}else res(null)};q.onerror=()=>res(null)}catch(e){res(null)}})}
+async function putAudio(f){urls[f.name]=URL.createObjectURL(f);if(!db)await idb();if(!db)return;try{db.transaction('a','readwrite').objectStore('a').put(f,f.name)}catch(e){}}
+const simple=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
+
+/* ---------- part views ---------- */
+function render(){
+  renderMap();renderTabs();
+  const e=EX.find(x=>x.id===S.ex);
+  const p=PARTS.find(x=>x.k===S.part);
+  if(S.part==='speaking')return renderSpeaking();
+  if(S.part==='mistakes')return renderMistakes();
+  const checked=!!S.chk[e.id]?.[p.k];
+  let h=`<div class="head"><h2>${esc(p.n)}</h2><span class="meta">${esc(e.label)} · ${e[p.k].length} заданий · 30 pkt · до ${p.min} мин</span></div>`;
+  h+=`<div class="bar">${timerHtml(p)}${checked?`<button class="btn" data-reset>Решить заново</button>`:`<button class="btn pri" data-check>Проверить</button>`}</div>`;
+  if(checked){const s=scorePart(e,p.k);const pc=Math.round(100*s.got/s.max);
+    h+=`<div class="score ${pc>=50?'pass':'fail'}"><span class="num">${fmt(s.got)} / ${s.max}</span><span><b>${pc}%</b> — ${pc>=50?'зачёт (порог 50%)':'ниже порога 50%'}${s.pending?`<br>Ещё ${s.pending} ответ(а) ждут вашей оценки ниже.`:''}</span></div>`}
+  const inApk=p.k==='listening'&&AB&&AB.hasAudio&&AB.hasAudio(e.audio);
+  if(inApk)h+=`<div class="audio"><p><b>Запись экзамена</b> <span class="note">· задание I звучит один раз, остальные — дважды</span></p><audio controls preload="metadata" src="audio/${encodeURIComponent(e.audio)}"></audio></div>`;
+  else if(p.k==='listening'&&e.audioUrl&&!window.claude)h+=`<div class="audio"><p><b>Запись экзамена</b> <span class="note">· задание I звучит один раз, остальные — дважды</span></p><audio controls preload="metadata" src="${esc(e.audioUrl)}"></audio><p class="note">Запись загружается с официального сайта certyfikatpolski.pl.</p></div>`;
+  else if(p.k==='listening')h+=`<div class="audio" id="aud"><p><b>Запись экзамена:</b> ${esc(e.audio)}</p><p class="note">Выберите MP3 из папки «Загрузки» (можно сразу все файлы, приложение само разложит их по сессиям и запомнит в этом браузере). На экзамене задание I звучит один раз, остальные — дважды.</p><input type="file" id="mp3" accept="audio/*,.mp3" multiple><div id="pl"></div></div>`;
+  h+=e[p.k].map((t,ti)=>renderTask(t,p.k,ti,checked)).join('');
+  if(!checked)h+=`<div class="bar"><button class="btn pri" data-check>Проверить</button></div>`;
+  main.innerHTML=h;
+  if(T[e.id+'|'+p.k])runTimer();
+  if(p.k==='listening'&&!inApk&&document.getElementById('pl'))getAudio(e.audio).then(u=>{const pl=$('#pl');if(pl&&u)pl.innerHTML=`<audio controls preload="metadata" src="${u}"></audio>`});
+}
+
+function renderSpeaking(){
+  const i=S.speakSet%SPEAK.length;const s=SPEAK[i];const k='set'+i;const sp=S.spk[k]||{};
+  const dict=!!caps.dict,smp=!!caps.sample;
+  const box=(id,label)=>`<textarea id="${id}" data-spk="${k}|${id}" rows="5" placeholder="${dict?'Нажмите «Говорить» и отвечайте вслух, или впишите текст':'Запишите тезисы или полный ответ'}">${esc(sp[id]||'')}</textarea>
+   <div class="bar">${dict?`<button class="btn sm mic" data-mic="${id}" aria-pressed="false">🎙 Говорить</button>`:''}${smp?`<button class="btn sm" data-eval="${id}|${label}">Оценить ответ (Claude)</button>`:''}<button class="btn sm" data-t3="${id}">Таймер 3 мин</button><span class="timer hide" id="t3-${id}"></span></div><div class="fb hide" id="fb-${id}"></div>`;
+  let h=`<div class="head"><h2>Mówienie</h2><span class="meta">Zestaw ${i+1} из ${SPEAK.length} · до 15 мин · 40 pkt</span></div>
+  <p class="note">Формат как на экзамене для взрослых: короткая беседа, затем три задания в любом порядке (описание фото 0–7 p., монолог 0–7 p., ситуация 0–6 p.) и 20 p. за грамматику, лексику, произношение и беглость. На подготовку около 5 минут. Наборы ниже составлены по этому формату — в официальных арканах прошлых лет устной части нет.</p>
+  <div class="bar"><button class="btn" data-set-prev>← Предыдущий</button><button class="btn pri" data-set-rand>Вытянуть набор</button><button class="btn" data-set-next>Следующий →</button><button class="btn sm" data-timer-prep>Подготовка 5 мин</button><span class="timer hide" id="tprep"></span></div>
+  <div class="sp">
+  <section class="task"><h3><span>Rozmowa wstępna</span><small>без баллов</small></h3><p class="instr">Комиссия начинает с пары вопросов о вас. Ответьте на каждый 2–3 предложениями.</p><ul>${INTRO.map(q=>`<li>${esc(q)}</li>`).join('')}</ul></section>
+  <section class="task"><h3><span>Zadanie 1. Opis fotografii</span><small>0–7 pkt</small></h3><p class="instr">Proszę opisać fotografię i przedstawioną na niej sytuację.</p><div class="scene">${esc(s.scene)}</div><p class="note">Фото на тренировке заменено описанием: представьте сцену и опишите её как снимок — кто, где, что делают, как выглядят, что чувствуют, что было до и что будет потом.</p><div class="bank">${PHRASES.photo.map(x=>`<span>${esc(x)}</span>`).join('')}</div>${box('photo','opis fotografii')}</section>
+  <section class="task"><h3><span>Zadanie 2. Monolog</span><small>0–7 pkt</small></h3><p class="instr">${esc(s.mono)}</p><div class="bank">${PHRASES.mono.map(x=>`<span>${esc(x)}</span>`).join('')}</div>${box('mono','monolog')}</section>
+  <section class="task"><h3><span>Zadanie 3. Sytuacja komunikacyjna</span><small>0–6 pkt</small></h3><p class="instr">${esc(s.sit)}</p><div class="bank">${PHRASES.sit.map(x=>`<span>${esc(x)}</span>`).join('')}</div>
+   ${smp?`<p class="note">Claude сыграет экзаменатора. Начните разговор сами (голосом или текстом).</p><div class="chat" id="chat">${(sp.chat||[]).map(m=>`<div class="msg ${m.role==='user'?'me':'ex'}">${esc(m.content)}</div>`).join('')}</div>
+   <textarea id="say" rows="2" placeholder="Ваша реплика по-польски"></textarea><div class="bar">${dict?`<button class="btn sm mic" data-mic="say" aria-pressed="false">🎙 Говорить</button>`:''}<button class="btn sm pri" data-send>Отправить</button><button class="btn sm" data-chat-eval>Оценить диалог</button><button class="btn sm" data-chat-reset>Начать заново</button></div><div class="fb hide" id="fb-chat"></div>`:box('sit','sytuacja komunikacyjna')}
+  </section></div>`;
+  main.innerHTML=h;
+}
+
+function renderMistakes(){
+  let rows=[];
+  EX.forEach(e=>PARTS.slice(0,3).forEach(p=>{if(!S.chk[e.id]?.[p.k])return;(e[p.k]||[]).forEach((t,ti)=>{const its=itemsOf(t);const a=(S.ans[e.id]?.[p.k]?.[ti])||{};its.forEach((it,ii)=>{const r=judgeFor(e.id,t,it,a[ii],p.k,ti,ii);if(r!=null&&r<1)rows.push({e,p,t,ti,it,ii,v:a[ii]})})})}));
+  const show=(r)=>{const {t,it,v}=r;let q='',you='',ok='';
+    if(t.type==='mc'){q=it.q;you=v!=null?it.opts[v]:'—';ok=it.opts[it.a]}
+    else if(t.type==='tf'){q=it.q;you=v==null?'—':v?'TAK':'NIE';ok=it.a?'TAK':'NIE'}
+    else if(t.type==='match'){q=it.q||('пропуск '+(r.ii+1));const f=k=>{const o=t.options.find(o=>o.k===k);return o?k+' — '+o.t:k};you=[].concat(v??[]).filter(Boolean).map(f).join('; ')||'—';ok=[].concat(it.a).map(f).join('; ')}
+    else if(t.type==='inline'){q='('+it.opts.join(', ')+')';you=v!=null?it.opts[v]:'—';ok=it.opts[it.a]}
+    else if(t.type==='fill'){q=it.hint?'('+it.hint+')':'пропуск '+(r.ii+1);you=v||'—';ok=it.a.join(' / ')}
+    else {q=it.q;you=v||'—';ok=it.a[0]}
+    return `<div class="mis"><div class="src">${esc(r.e.label)} · ${esc(r.p.s)} · zadanie ${esc(t.no)}, ${r.ii+1} <button class="btn sm" data-go="${esc(r.e.id)}|${r.p.k}|${r.ti}">Открыть</button></div><p class="q">${esc(q)}</p><div>Ваш ответ: <s>${esc(you)}</s></div><div><b style="color:var(--ok)">Верно: ${esc(ok)}</b></div></div>`};
+  const by={};rows.forEach(r=>{(by[r.p.k]??=[]).push(r)});
+  main.innerHTML=`<div class="head"><h2>Мои ошибки</h2><span class="meta">${rows.length} ошибок во всех проверенных частях</span></div>`+
+   (rows.length?PARTS.slice(0,3).filter(p=>by[p.k]).map(p=>`<section class="task"><h3><span>${esc(p.n)}</span><small>${by[p.k].length}</small></h3>${by[p.k].map(show).join('')}</section>`).join(''):`<div class="empty">Ошибок пока нет. Решите и проверьте любую часть — неверные ответы соберутся здесь.</div>`);
+}
+
+/* ---------- Claude helpers ---------- */
+async function ask(prompt,el){el.classList.remove('hide');el.textContent='Claude думает…';
+  try{const r=await caps.sample(prompt,{onText:({text})=>{el.textContent=text}});el.textContent=r.text}
+  catch(err){el.textContent=err?.code==='not_granted'?'Доступ к Claude не разрешён.':err?.code==='rate_limited'?'Слишком много запросов, попробуйте через минуту.':'Не получилось: '+(err?.message||err?.code||'ошибка')}}
+const EVAL=(task,text)=>`Ты экзаменатор государственного экзамена по польскому языку уровня B1 (Państwowa Komisja, część ustna). Оцени устный ответ кандидата (это расшифровка речи или текст).\nЗадание: ${task}\nОтвет кандидата:\n"""${text}"""\n\nОтветь по-русски, коротко и по делу:\n1) Выполнение задания: оценка по шкале экзамена и что упущено.\n2) Грамматика / лексика / связность: оценка 0–8, 0–8, 0–4 (произношение не оцениваешь, только беглость по тексту).\n3) Ошибки: каждая строкой «неверно → верно (почему)», максимум 8.\n4) Улучшенная версия ответа на польском уровня B1 (5–8 предложений).`;
+
+/* ---------- events ---------- */
+document.addEventListener('click',async ev=>{
+  const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.tab){S.part=d.tab;save();render();scrollTo({top:document.querySelector('nav.tabs').offsetTop});return}
+  if(d.go){const [id,pk,ti]=d.go.split('|');S.ex=id;S.part=pk;save();$('#sess').value=id;render();const el=ti!=null&&document.getElementById(`t-${pk}-${ti}`);(el||document.querySelector('nav.tabs')).scrollIntoView();return}
+  if(d.set){const [p,ti,ii,v]=d.set.split('|');setAns(p,+ti,+ii,v==='T'?true:v==='F'?false:+v);b.parentElement.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+  if('check' in d){const pend=[...main.querySelectorAll('select.g,input.g,textarea[data-inp]')].length;S.chk[S.ex]??={};S.chk[S.ex][S.part]=Date.now();save();render();scrollTo({top:document.querySelector('nav.tabs').offsetTop});return}
+  if('reset' in d){if(S.chk[S.ex])delete S.chk[S.ex][S.part];if(S.ans[S.ex])delete S.ans[S.ex][S.part];if(S.ovr[S.ex])delete S.ovr[S.ex][S.part];save();render();return}
+  if(d.ovr){const [p,ti,ii,v]=d.ovr.split('|');const o=((S.ovr[S.ex]??={})[p]??={});o[ti]??={};if(v==='x')delete o[ti][ii];else o[ti][ii]=+v;save();const y=scrollY;render();scrollTo(0,y);return}
+  if(d.ask){const [p,ti,ii]=d.ask.split('|');const e=EX.find(x=>x.id===S.ex);const t=e[p][ti],it=t.items[ii];const v=ansOf(p,+ti)[ii];
+    ask(`Задание экзамена по польскому B1 (${t.instr}).\nПредложение / вопрос: ${it.q}${it.hint?`\nСлово, которое нужно использовать: ${it.hint}`:''}\nОтвет из официального ключа: ${it.a.join(' | ')}${it.note?`\nПравила оценки: ${it.note}`:''}\nОтвет студента: ${v}\n\nСкажи по-русски в 2–4 предложениях: правилен ли ответ студента (грамматически и по смыслу, с учётом что ключ допускает другие правильные решения), и если нет — в чём ошибка. Начни со слова «Верно» или «Неверно».`,document.getElementById(`ask-${p}-${ti}-${ii}`));return}
+  if(d.timer){const p=PARTS.find(x=>x.k===d.timer);T[S.ex+'|'+p.k]={end:Date.now()+p.min*60000};render();return}
+  if(d.timerStop){delete T[S.ex+'|'+d.timerStop];clearInterval(tick);render();return}
+  if(d.say!=null){const e=EX.find(x=>x.id===S.ex);const t=e.listening[+d.say];const lines=t.transcript.split(/\n+/).filter(Boolean).map(x=>({text:x.slice(0,1900),language:'pl'}));
+    if(b.dataset.on){caps.tts.stop();b.textContent='▶ Озвучить задание';delete b.dataset.on;return}
+    b.dataset.on=1;b.textContent='■ Остановить';caps.tts.speak(lines).catch(()=>{}).finally(()=>{b.textContent='▶ Озвучить задание';delete b.dataset.on});return}
+  if('setPrev' in d||'setNext' in d||'setRand' in d){S.speakSet='setRand' in d?Math.floor(Math.random()*SPEAK.length):(S.speakSet+('setNext' in d?1:SPEAK.length-1))%SPEAK.length;save();render();return}
+  if('timerPrep' in d){countdown($('#tprep'),300);return}
+  if(d.t3){countdown(document.getElementById('t3-'+d.t3),180);return}
+  if(d.mic){toggleMic(b,document.getElementById(d.mic));return}
+  if(d.eval){const [id,label]=d.eval.split('|');const s=SPEAK[S.speakSet%SPEAK.length];const txt=document.getElementById(id).value.trim();const el=document.getElementById('fb-'+id);
+    if(!txt){el.classList.remove('hide');el.textContent='Сначала ответьте — голосом или текстом.';return}
+    const task=id==='photo'?'Zadanie 1, opis fotografii (0–7 p.). Opis sceny, którą kandydat widzi: '+s.scene:id==='mono'?'Zadanie 2, monolog (0–7 p.): '+s.mono:'Zadanie 3, sytuacja komunikacyjna (0–6 p.): '+s.sit;
+    ask(EVAL(task,txt),el);return}
+  if('send' in d){sendChat();return}
+  if('chatReset' in d){const k='set'+(S.speakSet%SPEAK.length);(S.spk[k]??={}).chat=[];save();render();return}
+  if('chatEval' in d){const k='set'+(S.speakSet%SPEAK.length);const c=S.spk[k]?.chat||[];const el=$('#fb-chat');if(!c.length){el.classList.remove('hide');el.textContent='Сначала проведите диалог.';return}
+    ask(EVAL('Zadanie 3, sytuacja komunikacyjna, dialog z egzaminatorem (0–6 p.): '+SPEAK[S.speakSet%SPEAK.length].sit,c.map(m=>(m.role==='user'?'Kandydat: ':'Egzaminator: ')+m.content).join('\n')),el);return}
+});
+async function sendChat(){
+  const ta=$('#say');const txt=ta.value.trim();if(!txt)return;const s=SPEAK[S.speakSet%SPEAK.length];const k='set'+(S.speakSet%SPEAK.length);const sp=S.spk[k]??={};const c=sp.chat??=[];
+  c.push({role:'user',content:txt});ta.value='';save();
+  const chat=$('#chat');chat.insertAdjacentHTML('beforeend',`<div class="msg me">${esc(txt)}</div><div class="msg ex" id="pend">…</div>`);const pend=$('#pend');
+  const sys=`Jesteś egzaminatorem na państwowym egzaminie z języka polskiego na poziomie B1 (część ustna, sytuacja komunikacyjna). Grasz drugą osobę w tej sytuacji: "${s.sit}". Kandydat gra siebie. Odpowiadaj tylko po polsku, naturalnie, krótko (1–3 zdania), na poziomie B1, i zadawaj pytania, które zmuszą kandydata do wykonania wszystkich elementów zadania. Nie poprawiaj błędów i nie wychodź z roli. Jeśli rozmowa doszła do naturalnego końca, pożegnaj się.`;
+  const msgs=[{role:'user',content:sys+'\n\n(Instrukcja powyżej. Teraz pierwsza wypowiedź kandydata:)\n'+c[0].content},...c.slice(1).map(m=>({role:m.role,content:m.content}))];
+  try{const r=await caps.sample(msgs,{cache:false,onText:({text})=>{pend.textContent=text}});c.push({role:'assistant',content:r.text});pend.textContent=r.text;pend.removeAttribute('id');save();
+    if(caps.tts)caps.tts.speak(r.text,{language:'pl'}).catch(()=>{});}
+  catch(err){pend.textContent='Не получилось ответить: '+(err?.code||'ошибка');c.pop();save()}
+}
+let micOn=null;
+function toggleMic(b,ta){const d=caps.dict;if(!d)return;
+  if(micOn){d.stop().catch(()=>{});return}
+  let base=ta.value;
+  d.onPartial(({text})=>{ta.value=(base?base+' ':'')+text});
+  d.onFinal(({text})=>{base=(base?base+' ':'')+text;ta.value=base;ta.dispatchEvent(new Event('input',{bubbles:true}))});
+  d.onState(({state})=>{const on=state==='listening';micOn=on?b:null;b.setAttribute('aria-pressed',on);b.textContent=on?'■ Стоп':'🎙 Говорить'});
+  d.start().catch(err=>{b.textContent=err?.code==='not_granted'?'Микрофон не разрешён':'🎙 Говорить'});
+}
+const cds={};
+function countdown(el,sec){if(!el)return;clearInterval(cds[el.id]);el.classList.remove('hide','over');const end=Date.now()+sec*1000;
+  const f=()=>{const l=Math.round((end-Date.now())/1000);const a=Math.abs(l);el.textContent=(l<0?'−':'')+Math.floor(a/60)+':'+String(a%60).padStart(2,'0');el.classList.toggle('over',l<0)};f();cds[el.id]=setInterval(f,500)}
+
+document.addEventListener('change',async ev=>{
+  const t=ev.target;
+  if(t.id==='sess'){S.ex=t.value;save();render();return}
+  if(t.dataset.sel){const [p,ti,ii,slot,n]=t.dataset.sel.split('|');
+    if(slot==='n'){setAns(p,+ti,+ii,t.value===''?null:+t.value);return}
+    const cur=[].concat(ansOf(p,+ti)[ii]??[]);cur[+slot]=t.value;setAns(p,+ti,+ii,+n>1?cur:t.value);return}
+  if(t.id==='mp3'){const files=[...t.files];const pl=$('#pl');let hit=0;
+    for(const f of files){const e=EX.find(x=>simple(x.audio)===simple(f.name))||(files.length===1?EX.find(x=>x.id===S.ex):null);if(!e)continue;if(e.audio!==f.name){Object.defineProperty(f,'name',{value:e.audio})}await putAudio(f);hit++}
+    pl.innerHTML=`<p class="note">Сохранено записей: ${hit} из ${files.length}.</p>`;getAudio(EX.find(x=>x.id===S.ex).audio).then(u=>{if(u)pl.insertAdjacentHTML('beforeend',`<audio controls preload="metadata" src="${u}"></audio>`)});return}
+});
+document.addEventListener('input',ev=>{const t=ev.target;
+  if(t.dataset.inp){const [p,ti,ii]=t.dataset.inp.split('|');setAns(p,+ti,+ii,t.value);return}
+  if(t.dataset.spk){const [k,id]=t.dataset.spk.split('|');(S.spk[k]??={})[id]=t.value;save()}
+});
+document.addEventListener('keydown',ev=>{if(ev.target.id==='say'&&ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();sendChat()}});
+
+/* ---------- boot ---------- */
+fetch('data/exams.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>{
+  EX=d.sort((a,b)=>b.id.localeCompare(a.id));
+  if(!EX.some(e=>e.id===S.ex))S.ex=EX[0].id;
+  $('#sess').innerHTML=EX.map(e=>`<option value="${esc(e.id)}" ${e.id===S.ex?'selected':''}>${esc(e.label)}</option>`).join('');
+  render();
+}).catch(err=>{main.innerHTML=`<div class="empty">Не удалось загрузить экзамены (${esc(err.message)}). Обновите страницу.</div>`});
+}
+</script>
+</body>
+</html>

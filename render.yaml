@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: polski-b1
+    runtime: static
+    buildCommand: echo "static site, nothing to build"
+    staticPublishPath: .
+    headers:
+      - path: /*
+        name: Cache-Control
+        value: no-cache

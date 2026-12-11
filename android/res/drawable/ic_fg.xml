@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- An exam sheet with a red header stripe and answer lines -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#33000000" android:pathData="M38,32h34a4,4 0,0 1,4 4v42a4,4 0,0 1,-4 4h-34a4,4 0,0 1,-4 -4v-42a4,4 0,0 1,4 -4z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M36,30h34a4,4 0,0 1,4 4v42a4,4 0,0 1,-4 4h-34a4,4 0,0 1,-4 -4v-42a4,4 0,0 1,4 -4z" />
+    <path android:fillColor="#7D1326" android:pathData="M32,34a4,4 0,0 1,4 -4h34a4,4 0,0 1,4 4v6h-42z" />
+    <path android:fillColor="#D4213D" android:pathData="M38,48h4v4h-4zM46,49h20v2h-20zM38,57h4v4h-4zM46,58h20v2h-20zM38,66h4v4h-4zM46,67h14v2h-14z" />
+</vector>
